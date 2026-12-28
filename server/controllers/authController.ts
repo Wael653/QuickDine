@@ -62,3 +62,47 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
         res.status(400).json({ message: error.message});
     }
 }
+
+
+//Authenticate a user & get token
+// POST /api/auth/login
+
+export const loginUser = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { email, password } = req.body;
+
+        if(!email || !password) {
+            res.status(400).json({ message: 'Please provide all required fields' });
+            return;
+        }
+
+        //Check if user exists
+        const user = await User.findOne({ email });
+        if(!user) {
+            res.status(400).json({ message: 'Invalid credentials' });
+            return;
+        }
+
+        //Check password
+        const isMatch = await bcrypt.compare(password, user.password || '');
+        if(!isMatch) {
+            res.status(400).json({ message: 'Invalid credentials' });
+            return;
+        }
+
+        //Generate token
+        const token = generateToken(user._id.toString());
+
+        res.json({
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            role: user.role,
+            token
+        });
+    } catch (error: any) {
+        console.error(error);
+        res.status(400).json({ message: error.message});
+    }
+}
