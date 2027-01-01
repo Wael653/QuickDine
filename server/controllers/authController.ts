@@ -2,6 +2,7 @@ import {Request, Response} from 'express';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 import bcrypt from 'bcryptjs';
+import { AuthRequest } from '../middlewares/auth.js';
 
 //Helper function to generate JWT token
 const generateToken = (userId: string) => {
@@ -101,6 +102,22 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
             role: user.role,
             token
         });
+    } catch (error: any) {
+        console.error(error);
+        res.status(400).json({ message: error.message});
+    }
+}
+
+// Get user profile
+// Get /api/auth/me
+// @access private
+export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        if(!req.user) {
+            res.status(401).json({ message: 'Not authorized' });
+            return;
+        }
+        res.json(req.user);
     } catch (error: any) {
         console.error(error);
         res.status(400).json({ message: error.message});
